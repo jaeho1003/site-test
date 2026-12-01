@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>연금복권 720+ 번호 추천기</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --sub-bg: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --sub-bg: #0f172a;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --input-bg: #1e293b;
+      --input-border: #475569;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    body {
+      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 30px 15px;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      transition: background-color 0.25s, color 0.25s;
+      box-sizing: border-box;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 28px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 560px;
+      transition: background-color 0.25s;
+    }
+
+    /* 상단 네비게이션 */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 7px 11px;
+      border-radius: 8px;
+      color: var(--text-sub);
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    .nav-links a.active {
+      background: #8b5cf6;
+      color: #ffffff;
+      border-color: #8b5cf6;
+    }
+
+    .theme-btn {
+      background: var(--sub-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0 0 20px 0;
+    }
+
+    .settings {
+      background: var(--sub-bg);
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border-color);
+    }
+
+    .settings label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .jo-selector {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .jo-btn {
+      flex: 1;
+      min-width: 52px;
+      padding: 8px 0;
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .jo-btn.selected {
+      background: #8b5cf6;
+      color: #fff;
+      border-color: #8b5cf6;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    button.action-btn {
+      flex: 1;
+      background-color: #8b5cf6;
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button.action-btn:active {
+      transform: scale(0.98);
+    }
+
+    button.action-btn.set-btn {
+      background-color: #ec4899;
+    }
+
+    button.copy-btn {
+      background-color: #6366f1;
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ticket-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--sub-bg);
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .jo-badge {
+      background: #8b5cf6;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .digits {
+      display: flex;
+      gap: 6px;
+    }
+
+    .digit-ball {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 15px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+      box-shadow: inset -2px -2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* 자릿수별 색상 (동행복권 연금복권 볼 색상 반영) */
+    .d-0 { background-color: #ef4444; } /* 십만 - 빨강 */
+    .d-1 { background-color: #f97316; } /* 만 - 주황 */
+    .d-2 { background-color: #eab308; } /* 천 - 노랑 */
+    .d-3 { background-color: #3b82f6; } /* 백 - 파랑 */
+    .d-4 { background-color: #8b5cf6; } /* 십 - 보라 */
+    .d-5 { background-color: #64748b; } /* 일 - 회색 */
+
+    /* 안내 박스 */
+    .info-box {
+      margin-top: 24px;
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .info-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .info-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    /* 히스토리 */
+    .history-section {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-color);
+      display: none;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .history-header h2 {
+      font-size: 15px;
+      margin: 0;
+      color: var(--text-sub);
+    }
+
+    .clear-btn {
+      background: transparent;
+      color: #ef4444;
+      border: 1px solid #ef4444;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .history-time {
+      color: var(--text-sub);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .history-line {
+      font-family: monospace;
+      font-size: 13px;
+      margin: 2px 0;
+    }
+
+    @media (max-width: 420px) {
+      .digit-ball {
+        width: 28px;
+        height: 28px;
+        font-size: 13px;
+      }
+      .digits {
+        gap: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 상단 페이지 이동 메뉴 -->
+    <div class="nav-bar">
+      <div class="nav-links">
+        <a href="index.html">🎲 로또 추천</a>
+        <a href="pension.html" class="active">🎟️ 연금복권</a>
+        <a href="stats.html">📊 로또 통계</a>
+      </div>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 다크 모드</button>
+    </div>
+
+    <h1>🎟️ 연금복권 720+ 번호 추천기</h1>
+    <p class="subtitle">1~5조 + 6자리 숫자(000000~999999) 조합 추천</p>
+
+    <div class="settings">
+      <label>📌 희망 조 선택 (1게임 추첨 시 적용)</label>
+      <div class="jo-selector" id="joSelector">
+        <button class="jo-btn selected" data-jo="0" onclick="selectJo(0)">랜덤</button>
+        <button class="jo-btn" data-jo="1" onclick="selectJo(1)">1조</button>
+        <button class="jo-btn" data-jo="2" onclick="selectJo(2)">2조</button>
+        <button class="jo-btn" data-jo="3" onclick="selectJo(3)">3조</button>
+        <button class="jo-btn" data-jo="4" onclick="selectJo(4)">4조</button>
+        <button class="jo-btn" data-jo="5" onclick="selectJo(5)">5조</button>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="action-btn" onclick="generateSingle()">1게임 추천</button>
+      <button class="action-btn set-btn" onclick="generateAllSet()">전 조 세트 (1~5조 동일번호)</button>
+    </div>
+
+    <div class="results" id="results">
+      <p style="text-align: center; color: var(--text-sub); font-size: 14px; margin: 15px 0;">
+        버튼을 눌러 연금복권 번호를 추첨해 보세요!
+      </p>
+    </div>
+
+    <button class="copy-btn" id="copyBtn" onclick="copyResults()">📋 추천 번호 복사하기</button>
+
+    <div class="history-section" id="historySection">
+      <div class="history-header">
+        <h2>🕒 최근 추첨 히스토리</h2>
+        <button class="clear-btn" onclick="clearHistory()">기록 삭제</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <div class="info-box">
+      <h3>💡 연금복권 720+ 주요 당첨 안내</h3>
+      <ul>
+        <li><strong>1등 (조 + 6자리 일치):</strong> 월 700만 원 × 20년 (세후 약 월 546만 원)</li>
+        <li><strong>2등 (6자리 일치):</strong> 월 100만 원 × 10년 (전 조 세트 구매 시 1등+2등 4매 동시 당첨)</li>
+        <li><strong>보너스 (각 조 6자리 일치):</strong> 월 100만 원 × 10년</li>
+        <li><strong>추첨 시간:</strong> 매주 목요일 오후 7시 5분경 MBC 생방송</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let selectedJo = 0; // 0 = 랜덤, 1~5 = 고정 조
+    let currentResultText = '';
+
+    function selectJo(jo) {
+      selectedJo = jo;
+      document.querySelectorAll('.jo-btn').forEach(btn => {
+        btn.classList.toggle('selected', parseInt(btn.dataset.jo, 10) === jo);
+      });
+    }
+
+    // 0~9 사이 숫자 6개 생성
+    function createSixDigits() {
+      const digits = [];
+      for (let i = 0; i < 6; i++) {
+        digits.push(Math.floor(Math.random() * 10));
+      }
+      return digits;
+    }
+

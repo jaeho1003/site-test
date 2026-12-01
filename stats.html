@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로또 6/45 통계 및 당첨 안내</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --sub-bg: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --sub-bg: #0f172a;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --input-bg: #1e293b;
+      --input-border: #475569;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    body {
+      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 30px 15px;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      transition: background-color 0.25s, color 0.25s;
+      box-sizing: border-box;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 28px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 560px;
+      transition: background-color 0.25s;
+    }
+
+    /* 상단 네비게이션 */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 7px 14px;
+      border-radius: 8px;
+      color: var(--text-sub);
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    .nav-links a.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .theme-btn {
+      background: var(--sub-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 22px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin: 0 0 22px 0;
+    }
+
+    .section {
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section h2 {
+      font-size: 16px;
+      margin: 0 0 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 공 통계 리스트 */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ball {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      box-shadow: inset -2px -2px 5px rgba(0,0,0,0.25);
+    }
+
+    .stat-info {
+      font-size: 12px;
+    }
+
+    .stat-rank {
+      color: var(--text-sub);
+      font-size: 11px;
+    }
+
+    .stat-count {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    /* 구간별 막대 그래프 */
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    .bar-bg {
+      background: var(--border-color);
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    /* 당첨 안내 테이블 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    th, td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      color: var(--text-sub);
+      font-weight: bold;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 세금 계산기 */
+    .calc-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .calc-box input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    .calc-box button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .calc-result {
+      font-size: 14px;
+      font-weight: bold;
+      color: #10b981;
+      margin-top: 8px;
+    }
+
+    .notice-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 480px) {
+      .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 상단 페이지 이동 메뉴 -->
+    <div class="nav-bar">
+      <div class="nav-links">
+        <a href="index.html">🎲 번호 추천기</a>
+        <a href="stats.html" class="active">📊 통계 및 안내</a>
+      </div>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 다크 모드</button>
+    </div>
+
+    <h1>📊 역대 로또 통계 및 당첨 안내</h1>
+    <p class="subtitle">동행복권 로또 6/45 누적 데이터 기반 요약 및 수령 가이드</p>
+
+    <!-- 1. 최다 당첨 번호 -->
+    <div class="section">
+      <h2>🔥 역대 최다 출현 번호 TOP 6 (보너스 포함 기준)</h2>
+      <div class="stat-grid" id="topNumbers"></div>
+    </div>
+
+    <!-- 2. 최소 당첨 번호 -->
+    <div class="section">
+      <h2>❄️ 역대 최소 출현 번호 TOP 6 (보너스 포함 기준)</h2>
+      <div class="stat-grid" id="lowNumbers"></div>
+    </div>
+
+    <!-- 3. 번호대별 출현 비율 -->
+    <div class="section">
+      <h2>🎨 번호 구간(색상)별 출현 비율</h2>
+      <div class="bar-row">
+        <div class="bar-label"><span>1번 ~ 10번 (노랑)</span><span>21.5%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width: 21.5%; background: #fbc400;"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>11번 ~ 20번 (파랑)</span><span>23.3%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width: 23.3%; background: #69c8f2;"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>21번 ~ 30번 (빨강)</span><span>21.3%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width: 21.3%; background: #ff7272;"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>31번 ~ 40번 (회색)</span><span>22.7%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width: 22.7%; background: #aaaaaa;"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>41번 ~ 45번 (초록)</span><span>11.2%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width: 11.2%; background: #b0d840;"></div></div>
+      </div>
+    </div>
+
+    <!-- 4. 등수별 당첨 기준 -->
+    <div class="section">
+      <h2>🏆 등수별 당첨 기준 및 확률</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>등수</th>
+            <th>당첨 조건</th>
+            <th>당첨 확률</th>
+            <th>수령 장소</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1등</strong></td>
+            <td>6개 번호 일치</td>
+            <td>1 / 8,145,060</td>
+            <td>NH농협은행 본점</td>
+          </tr>
+          <tr>
+            <td><strong>2등</strong></td>
+            <td>5개 + 보너스 일치</td>
+            <td>1 / 1,357,510</td>
+            <td>NH농협은행 각 지점</td>
+          </tr>
+          <tr>
+            <td><strong>3등</strong></td>
+            <td>5개 번호 일치</td>
+            <td>1 / 35,724</td>
+            <td>NH농협은행 각 지점</td>
+          </tr>
+          <tr>
+            <td><strong>4등</strong></td>
+            <td>4개 번호 일치</td>
+            <td>1 / 733</td>
+            <td>복권 판매점 / 농협</td>
+          </tr>
+          <tr>
+            <td><strong>5등</strong></td>
+            <td>3개 번호 일치</td>
+            <td>1 / 45</td>
+            <td>복권 판매점 / 농협</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 5. 당첨금 실수령액 계산기 -->
+    <div class="section">
+      <h2>💰 당첨금 실수령액 간편 계산기</h2>
+      <div class="calc-box">
+        <input type="number" id="prizeInput" placeholder="당첨 금액 입력 (원 단위, 예: 2000000000)">
+        <button onclick="calculateTax()">계산</button>
+      </div>
+      <div id="taxResult" class="calc-result"></div>
+      <ul class="notice-list" style="margin-top: 10px;">
+        <li><strong>200만 원 이하:</strong> 비과세 (전액 수령)</li>
+        <li><strong>200만 원 초과 ~ 3억 원 이하:</strong> 22% 과세 (기타소득세 20% + 지방소득세 2%)</li>
+        <li><strong>3억 원 초과분:</strong> 33% 과세 (기타소득세 30% + 지방소득세 3%)</li>
+      </ul>
+    </div>
+
+    <!-- 6. 추첨 및 수령 안내 -->
+    <div class="section" style="margin-bottom: 0;">
+      <h2>📌 이용 및 수령 유의사항</h2>
+      <ul class="notice-list">
+        <li><strong>추첨 시간:</strong> 매주 토요일 오후 8시 35분경 MBC 생방송</li>
+        <li><strong>지급 기한:</strong> 지급개시일로부터 <strong>1년 이내</strong> (휴일인 경우 익영업일까지)</li>
+        <li><strong>준비물:</strong> 당첨 복권 실물 및 본인 신분증 (1~3등 수령 시 필수)</li>
+        <li><strong>참고 안내:</strong> 과거 출현 빈도는 통계적 기록일 뿐, 매 회차 추첨은 독립 시행이므로 당첨 확률에 영향을 주지 않습니다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // 누적 통계 데이터 (1회 ~ 1252회 기준)
+    const topData = [
+      { num: 27, count: 217 },
+      { num: 13, count: 212 },
+      { num: 34, count: 212 },
+      { num: 12, count: 208 },
+      { num: 33, count: 207 },
+      { num: 1,  count: 206 }
+    ];
+
